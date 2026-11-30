@@ -1,0 +1,45 @@
+name: Despertador de Supabase
+
+on:
+  schedule:
+    - cron: '17 15 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Consultar la base de datos
+        run: |
+          URL=$(grep -oP "SUPABASE_URL:\s*'\K[^']+" js/config.js || true)
+          KEY=$(grep -oP "SUPABASE_ANON_KEY:\s*'\K[^']+" js/config.js || true)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "La app está en modo demostración. Nada que despertar."; exit 0
+          fi
+          for intento in 1 2 3; do
+            if curl -fsS -X POST "$URL/rest/v1/rpc/ping" \
+                 -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'; then
+              echo; echo "Supabase despierto"; exit 0
+            fi
+            sleep $((intento * 20))
+          done
+          echo "No respondió. Si el proyecto está pausado, entra a supabase.com y da clic en Resume project."
+          exit 1
+
+      - name: Mantener activo el repositorio
+        run: |
+          dias=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          echo "Último cambio hace $dias días"
+          if [ "$dias" -ge 45 ]; then
+            date -u > .github/latido.txt
+            git config user.name "despertador"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/latido.txt
+            git commit -m "Latido automático"
+            git push
+          fi
