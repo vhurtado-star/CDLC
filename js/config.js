@@ -6,8 +6,8 @@
 //  Si se dejan vacíos, la app abre en MODO DEMOSTRACIÓN (datos solo en este navegador).
 // =====================================================================
 export const CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://jfbxwmwwwerrzjeldrtc.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_gqEMQejMgrWHtnFY5rl88g_sDHDoRVt',
 
   // Para entrar con "usuario" en vez de correo: si alguien escribe "fer",
   // la app usa "fer@cristodelacalle.app". Crea los usuarios en Supabase con ese formato.
